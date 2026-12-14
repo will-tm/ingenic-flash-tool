@@ -11,6 +11,7 @@ pip install ingenic-flash-tool
 Requires `libusb` on your system:
 - **Linux**: `sudo apt install libusb-1.0-0` or `sudo pacman -S libusb`
 - **macOS**: `brew install libusb`
+- **Windows**: bundled (installed automatically via `libusb-package`); a WinUSB driver must be bound to the device, see below
 
 ### udev rules (Linux)
 
@@ -20,6 +21,16 @@ To use without `sudo`, add a udev rule:
 echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="a108", MODE="0666"' | sudo tee /etc/udev/rules.d/99-ingenic.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
+
+### WinUSB driver (Windows)
+
+Windows has no driver for the Ingenic boot ROM (Device Manager shows "USB Boot Device" with an error). Bind WinUSB to it once with [Zadig](https://zadig.akeo.ie/):
+
+1. Put the board in USB boot mode and plug it in.
+2. In Zadig, enable **Options → List All Devices** and select the `A108` device (e.g. `USB ID A108 C309`).
+3. Choose **WinUSB** as the target driver and click **Install Driver**.
+
+If an Application Control policy blocks the `ingenic-flash-tool.exe` launcher, run `python -m ingenic_flash` instead.
 
 ## Usage
 

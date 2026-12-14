@@ -1,11 +1,20 @@
 """Low-level USB communication with Ingenic SoCs in boot mode."""
 
+import sys
 from typing import Optional
 
 import usb.core
 import usb.util
 
 from .chips import INGENIC_VID, USB_PIDS
+
+# Windows ships no libusb DLL; libusb-package bundles one.
+if sys.platform == "win32":
+    import libusb_package
+
+    _BACKEND = libusb_package.get_libusb1_backend()
+else:
+    _BACKEND = None
 
 # USB request types
 REQTYPE_OUT = 0x40  # Host-to-Device, Vendor, Device
@@ -193,10 +202,10 @@ def find_device(
 
     def _probe():
         if pid is not None:
-            d = usb.core.find(idVendor=vid, idProduct=pid)
+            d = usb.core.find(idVendor=vid, idProduct=pid, backend=_BACKEND)
             return USBDevice(d) if d else None
         for known_pid in USB_PIDS:
-            d = usb.core.find(idVendor=vid, idProduct=known_pid)
+            d = usb.core.find(idVendor=vid, idProduct=known_pid, backend=_BACKEND)
             if d is not None:
                 return USBDevice(d)
         return None

@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ingenic-flash-tool"
-version = "0.7.0"
+version = "0.7.1"
 description = "Lightweight CLI tool for flashing Ingenic SoCs via USB boot mode"
 requires-python = ">=3.10"
 license = "MIT"
 readme = "README.md"
 dependencies = [
     "pyusb>=1.2.0",
+    "libusb-package; sys_platform == 'win32'",
 ]
 
 [project.urls]
